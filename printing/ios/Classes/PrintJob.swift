@@ -28,6 +28,22 @@ var selectedPrinters = [String: UIPrinter]()
 // Holds the printer after it was picked
 var pickedPrinter: UIPrinter?
 
+extension UIApplication {
+    static func topViewController() -> UIViewController? {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = scene.windows.first(where: { $0.isKeyWindow }),
+              var top = window.rootViewController else {
+            return nil
+        }
+
+        while let presented = top.presentedViewController {
+            top = presented
+        }
+
+        return top
+    }
+}
+
 public class PrintJob: UIPrintPageRenderer, UIPrintInteractionControllerDelegate {
     private var printing: PrintingPlugin
     public var index: Int
@@ -270,7 +286,8 @@ public class PrintJob: UIPrintPageRenderer, UIPrintInteractionControllerDelegate
             activityViewController.popoverPresentationController?.sourceView = controller?.view
             activityViewController.popoverPresentationController?.sourceRect = rect
         }
-        UIApplication.shared.keyWindow?.rootViewController?.present(activityViewController, animated: true)
+        UIApplication.topViewController()?.present(activityViewController, animated: true)
+//         UIApplication.shared.keyWindow?.rootViewController?.present(activityViewController, animated: true)
     }
 
     func convertHtml(_ data: String, withPageSize rect: CGRect, andMargin margin: CGRect, andBaseUrl baseUrl: URL?) {
